@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<!-- saved from url=(0073)https://riddle-quest-46.preview.emergentagent.com/tasbeeh-standalone.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06120e">
+<title>Tasbeeh — Digital Dhikr Counter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./index_files/css2" rel="stylesheet">
+<style>
+:root{
+  --bg-0:#06120e; --bg-1:#0a1c16;
+  --surface:rgba(255,255,255,.03); --surface-hi:rgba(255,255,255,.06);
+  --border:rgba(212,175,55,.15); --border-hi:rgba(212,175,55,.35);
+  --gold:#d4af37; --gold-soft:#e8c866;
+  --emerald:#1f7a5a; --emerald-hi:#2fa576;
+  --text:#ecf3ef; --text-dim:#98a8a0; --text-mute:#6b7d75;
+  --danger:#d97757;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg-0);color:var(--text);font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased}
+body{background:
+  radial-gradient(1200px 600px at 80% -10%,rgba(47,165,118,.12),transparent 60%),
+  radial-gradient(900px 500px at -10% 100%,rgba(212,175,55,.08),transparent 60%),
+  linear-gradient(180deg,#06120e 0%,#04100c 100%);min-height:100vh}
+.app{min-height:100vh;max-width:1180px;margin:0 auto;padding:28px 20px 96px;position:relative}
+.app::before{content:'';position:fixed;inset:0;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.9  0 0 0 0 0.85  0 0 0 0 0.5  0 0 0 0.04 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity:.5;mix-blend-mode:overlay;z-index:0}
+.app>*{position:relative;z-index:1}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,rgba(212,175,55,.15),rgba(31,122,90,.25));border:1px solid var(--border-hi);display:grid;place-items:center;color:var(--gold);font-size:22px}
+.brand-name{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;letter-spacing:.5px}
+.brand-sub{font-size:12px;color:var(--text-mute);letter-spacing:2px;text-transform:uppercase}
+.date-pill{padding:8px 14px;border:1px solid var(--border);border-radius:999px;color:var(--text-dim);font-size:12px;letter-spacing:1px;background:var(--surface)}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:24px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;backdrop-filter:blur(10px)}
+.card h3{margin:0 0 14px;font-family:'Cormorant Garamond',serif;font-weight:500;color:var(--gold-soft);font-size:20px;letter-spacing:.5px}
+.preset-list{display:flex;flex-direction:column;gap:8px}
+.preset-row{display:flex;align-items:center;gap:6px}
+.preset{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--text);cursor:pointer;transition:.2s;width:100%;text-align:left;font-family:inherit}
+.preset:hover{background:var(--surface-hi);border-color:var(--border)}
+.preset.active{background:linear-gradient(135deg,rgba(31,122,90,.18),rgba(212,175,55,.08));border-color:var(--border-hi)}
+.preset-title{font-weight:600;font-size:14px}
+.preset-sub{font-size:12px;color:var(--text-mute);margin-top:2px}
+.preset-count{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold)}
+.icon-btn{background:transparent;border:1px solid var(--border);color:var(--text-dim);width:34px;height:34px;border-radius:10px;cursor:pointer;display:grid;place-items:center;transition:.2s;font-size:14px}
+.icon-btn:hover{color:var(--danger);border-color:rgba(217,119,87,.5)}
+.add-preset{margin-top:10px;display:flex;gap:8px}
+.input{flex:1;background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);font-family:inherit;font-size:14px;outline:none;transition:.2s}
+.input:focus{border-color:var(--border-hi)}
+.btn{background:linear-gradient(135deg,var(--emerald),#145a42);color:#fff;border:1px solid rgba(212,175,55,.25);padding:10px 16px;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:600;font-size:14px;transition:.15s;letter-spacing:.3px}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(31,122,90,.35)}
+.btn.ghost{background:transparent;color:var(--text-dim);border:1px solid var(--border)}
+.btn.ghost:hover{color:var(--gold);border-color:var(--border-hi);box-shadow:none}
+.counter-card{padding:40px 28px 32px;text-align:center;position:relative;overflow:hidden}
+.counter-card::before{content:'';position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(135deg,rgba(212,175,55,.35),transparent 40%,rgba(31,122,90,.35));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.zikr-name{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:500;color:var(--gold-soft);margin:0;letter-spacing:1px}
+.zikr-arabic{font-family:'Amiri',serif;direction:rtl;font-size:32px;margin-top:8px;min-height:40px;opacity:.9}
+.progress-wrap{margin:22px auto 26px;max-width:480px}
+.progress-track{height:6px;border-radius:999px;background:rgba(255,255,255,.05);overflow:hidden;border:1px solid var(--border)}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--emerald-hi),var(--gold));border-radius:999px;transition:width .35s cubic-bezier(.2,.9,.3,1)}
+.progress-meta{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--text-mute);letter-spacing:1px;text-transform:uppercase}
+.tap-wrap{display:flex;justify-content:center;margin:8px 0 22px}
+.tap-btn{position:relative;width:260px;height:260px;border-radius:50%;border:1px solid var(--border-hi);
+  background:radial-gradient(circle at 30% 30%,rgba(212,175,55,.15),transparent 55%),radial-gradient(circle at 70% 75%,rgba(31,122,90,.25),transparent 60%),linear-gradient(180deg,#0d221b,#071812);
+  color:var(--text);font-family:'Cormorant Garamond',serif;font-size:88px;cursor:pointer;transition:transform .08s,box-shadow .25s;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.4),0 20px 60px rgba(0,0,0,.55);display:grid;place-items:center;user-select:none;-webkit-tap-highlight-color:transparent}
+.tap-btn:hover{box-shadow:inset 0 0 40px rgba(0,0,0,.4),0 24px 70px rgba(31,122,90,.35)}
+.tap-btn:active{transform:scale(.96)}
+.tap-count{line-height:1;display:block}
+.tap-label{display:block;font-family:'Manrope',sans-serif;font-size:11px;letter-spacing:3px;color:var(--text-mute);text-transform:uppercase;margin-top:10px}
+.pulse{position:absolute;inset:0;border-radius:50%;border:1px solid var(--gold);animation:pulse .6s ease-out forwards;pointer-events:none}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.25);opacity:0}}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;align-items:center}
+.goal-row{display:flex;align-items:center;gap:10px}
+.goal-row label{font-size:12px;color:var(--text-mute);letter-spacing:1.5px;text-transform:uppercase}
+.history-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.02);border:1px solid var(--border)}
+.history-date{color:var(--text-dim);font-size:13px}
+.history-total{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:18px}
+.empty{color:var(--text-mute);font-size:13px;text-align:center;padding:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(6,25,19,.95);border:1px solid var(--border-hi);color:var(--gold-soft);padding:10px 18px;border-radius:999px;font-size:13px;letter-spacing:.5px;z-index:50;backdrop-filter:blur(10px);animation:toastin .3s}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.footer-verse{margin-top:22px;text-align:center;color:var(--text-mute);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">☾</div>
+        <div>
+          <div class="brand-name">Tasbeeh</div>
+          <div class="brand-sub">Digital Dhikr</div>
+        </div>
+      </div>
+      <div class="date-pill">Sat, Jul 4 · 1 today</div>
+    </header>
+
+    <div class="grid">
+      <aside class="card">
+        <h3>Dhikr</h3>
+        <div class="preset-list">
+          <div class="preset-row">
+              <button class="preset active" data-select="darood">
+                <div>
+                  <div class="preset-title">Darood Shareef</div>
+                  <div class="preset-sub">Goal · 100</div>
+                </div>
+                <div class="preset-count">1</div>
+              </button>
+              
+            </div><div class="preset-row">
+              <button class="preset " data-select="subhanallah">
+                <div>
+                  <div class="preset-title">SubhanAllah</div>
+                  <div class="preset-sub">Goal · 33</div>
+                </div>
+                <div class="preset-count">0</div>
+              </button>
+              
+            </div><div class="preset-row">
+              <button class="preset " data-select="alhamdulillah">
+                <div>
+                  <div class="preset-title">Alhamdulillah</div>
+                  <div class="preset-sub">Goal · 33</div>
+                </div>
+                <div class="preset-count">0</div>
+              </button>
+              
+            </div><div class="preset-row">
+              <button class="preset " data-select="allahuakbar">
+                <div>
+                  <div class="preset-title">Allahu Akbar</div>
+                  <div class="preset-sub">Goal · 34</div>
+                </div>
+                <div class="preset-count">0</div>
+              </button>
+              
+            </div><div class="preset-row">
+              <button class="preset " data-select="istighfar">
+                <div>
+                  <div class="preset-title">Istighfar</div>
+                  <div class="preset-sub">Goal · 100</div>
+                </div>
+                <div class="preset-count">0</div>
+              </button>
+              
+            </div><div class="preset-row">
+              <button class="preset " data-select="lailaha">
+                <div>
+                  <div class="preset-title">La ilaha illallah</div>
+                  <div class="preset-sub">Goal · 100</div>
+                </div>
+                <div class="preset-count">0</div>
+              </button>
+              
+            </div>
+        </div>
+        <div class="add-preset">
+          <input class="input" id="new-preset-input" placeholder="Add custom dhikr…">
+          <button class="btn" id="add-btn">+ Add</button>
+        </div>
+      </aside>
+
+      <main>
+        <section class="card counter-card">
+          <h2 class="zikr-name">Darood Shareef</h2>
+          <div class="zikr-arabic">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ</div>
+          <div class="progress-wrap">
+            <div class="progress-track"><div class="progress-fill" style="width:1%"></div></div>
+            <div class="progress-meta"><span>1 / 100</span><span>1%</span></div>
+          </div>
+          <div class="tap-wrap">
+            <button class="tap-btn" id="tap-btn" aria-label="Increment counter">
+              <span class="pulse" key="1"></span>
+              <span>
+                <span class="tap-count">1</span>
+                <span class="tap-label">Tap to count</span>
+              </span>
+            </button>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" id="undo-btn">− Undo</button>
+            <button class="btn ghost" id="reset-btn">↻ Reset</button>
+            <div class="goal-row">
+              <label>◎ Goal</label>
+              <input id="goal-input" type="number" class="input" style="width:96px" value="100">
+            </div>
+          </div>
+        </section>
+        <div class="footer-verse">"Verily, in the remembrance of Allah do hearts find rest." — Qur'an 13:28</div>
+      </main>
+    </div>
+
+    <section class="card" style="margin-top:24px">
+      <h3>⟲ Recent Days</h3>
+      <div class="empty">Your past dhikr sessions will appear here.</div>
+    </section>
+
+    
+  </div>
+
+<script>
+const STORAGE_KEY = "tasbeeh_state_v1";
+const DEFAULT_PRESETS = [
+  { id:"darood", name:"Darood Shareef", arabic:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ", goal:100 },
+  { id:"subhanallah", name:"SubhanAllah", arabic:"سُبْحَانَ ٱللَّٰهِ", goal:33 },
+  { id:"alhamdulillah", name:"Alhamdulillah", arabic:"ٱلْحَمْدُ لِلَّٰهِ", goal:33 },
+  { id:"allahuakbar", name:"Allahu Akbar", arabic:"ٱللَّٰهُ أَكْبَرُ", goal:34 },
+  { id:"istighfar", name:"Istighfar", arabic:"أَسْتَغْفِرُ ٱللَّٰهَ", goal:100 },
+  { id:"lailaha", name:"La ilaha illallah", arabic:"لَا إِلَٰهَ إِلَّا ٱللَّٰهُ", goal:100 },
+];
+const DEFAULT_IDS = new Set(DEFAULT_PRESETS.map(p=>p.id));
+
+const todayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+const prettyDate = k => {
+  const [y,m,d] = k.split("-");
+  return new Date(+y,+m-1,+d).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+};
+const load = () => { try{ return JSON.parse(localStorage.getItem(STORAGE_KEY))||null }catch{ return null } };
+const save = s => { try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(s)) }catch{} };
+const vibrate = ms => { if(navigator.vibrate) navigator.vibrate(ms); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+// state
+const initial = load() || {};
+let presets = initial.presets || DEFAULT_PRESETS.slice();
+let activeId = initial.activeId || presets[0].id;
+let counts = initial.counts || {};
+let toastTimer = null;
+let toastMsg = "";
+
+const persist = () => save({ presets, activeId, counts });
+
+const showToast = msg => {
+  toastMsg = msg;
+  render();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ toastMsg=""; render(); }, 1600);
+};
+
+const bump = delta => {
+  const t = todayKey();
+  const day = { ...(counts[t]||{}) };
+  const active = presets.find(p=>p.id===activeId);
+  day[active.id] = Math.max(0, (day[active.id]||0) + delta);
+  counts = { ...counts, [t]: day };
+  persist();
+};
+
+const handleTap = () => {
+  vibrate(20);
+  const active = presets.find(p=>p.id===activeId);
+  const cur = (counts[todayKey()]||{})[active.id]||0;
+  bump(1);
+  if(cur+1 === active.goal){
+    vibrate([40,60,120]);
+    showToast(`MashaAllah — ${active.goal} ${active.name} complete`);
+  }
+  render(true);
+};
+const handleUndo = () => {
+  const active = presets.find(p=>p.id===activeId);
+  const cur = (counts[todayKey()]||{})[active.id]||0;
+  if(cur===0) return;
+  vibrate(15); bump(-1); render();
+};
+const handleReset = () => {
+  const active = presets.find(p=>p.id===activeId);
+  const cur = (counts[todayKey()]||{})[active.id]||0;
+  if(cur===0) return;
+  vibrate([15,40,15]);
+  const t = todayKey();
+  const day = { ...(counts[t]||{}) };
+  day[active.id] = 0;
+  counts = { ...counts, [t]: day };
+  persist();
+  showToast("Counter reset");
+};
+const handleAdd = () => {
+  const input = document.getElementById("new-preset-input");
+  const name = (input?.value||"").trim();
+  if(!name) return;
+  const id = `${name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-${Date.now().toString(36)}`;
+  presets = [...presets, { id, name, arabic:"", goal:100 }];
+  activeId = id;
+  persist();
+  showToast("Dhikr added");
+};
+const handleDelete = id => {
+  if(presets.length<=1){ showToast("Keep at least one dhikr"); return; }
+  presets = presets.filter(p=>p.id!==id);
+  if(activeId===id) activeId = presets[0].id;
+  persist(); render();
+};
+const handleSelect = id => { activeId = id; persist(); render(); };
+const handleGoal = val => {
+  const g = Math.max(1, Math.min(9999, parseInt(val||"0",10)||1));
+  presets = presets.map(p => p.id===activeId ? {...p, goal:g} : p);
+  persist(); render();
+};
+
+let pulseCounter = 0;
+
+function render(withPulse = false){
+  if(withPulse) pulseCounter++;
+  const t = todayKey();
+  const active = presets.find(p=>p.id===activeId) || presets[0];
+  const todayC = counts[t]||{};
+  const current = todayC[active.id]||0;
+  const goal = active.goal;
+  const progress = Math.min(100, Math.round((current/goal)*100));
+  const todayTotal = Object.values(todayC).reduce((s,n)=>s+n,0);
+  const history = Object.keys(counts).filter(d=>d!==t).sort().reverse().slice(0,10).map(d=>({
+    date:d, total: Object.values(counts[d]||{}).reduce((s,n)=>s+n,0)
+  }));
+
+  document.getElementById("app").innerHTML = `
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">☾</div>
+        <div>
+          <div class="brand-name">Tasbeeh</div>
+          <div class="brand-sub">Digital Dhikr</div>
+        </div>
+      </div>
+      <div class="date-pill">${prettyDate(t)} · ${todayTotal} today</div>
+    </header>
+
+    <div class="grid">
+      <aside class="card">
+        <h3>Dhikr</h3>
+        <div class="preset-list">
+          ${presets.map(p => {
+            const c = (todayC[p.id]||0);
+            const isDefault = DEFAULT_IDS.has(p.id);
+            return `<div class="preset-row">
+              <button class="preset ${p.id===activeId?'active':''}" data-select="${p.id}">
+                <div>
+                  <div class="preset-title">${esc(p.name)}</div>
+                  <div class="preset-sub">Goal · ${p.goal}</div>
+                </div>
+                <div class="preset-count">${c}</div>
+              </button>
+              ${!isDefault ? `<button class="icon-btn" data-delete="${p.id}" title="Delete">✕</button>` : ""}
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="add-preset">
+          <input class="input" id="new-preset-input" placeholder="Add custom dhikr…" />
+          <button class="btn" id="add-btn">+ Add</button>
+        </div>
+      </aside>
+
+      <main>
+        <section class="card counter-card">
+          <h2 class="zikr-name">${esc(active.name)}</h2>
+          ${active.arabic ? `<div class="zikr-arabic">${esc(active.arabic)}</div>` : ""}
+          <div class="progress-wrap">
+            <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
+            <div class="progress-meta"><span>${current} / ${goal}</span><span>${progress}%</span></div>
+          </div>
+          <div class="tap-wrap">
+            <button class="tap-btn" id="tap-btn" aria-label="Increment counter">
+              ${withPulse ? `<span class="pulse" key="${pulseCounter}"></span>` : ""}
+              <span>
+                <span class="tap-count">${current}</span>
+                <span class="tap-label">Tap to count</span>
+              </span>
+            </button>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" id="undo-btn">− Undo</button>
+            <button class="btn ghost" id="reset-btn">↻ Reset</button>
+            <div class="goal-row">
+              <label>◎ Goal</label>
+              <input id="goal-input" type="number" class="input" style="width:96px" value="${goal}" />
+            </div>
+          </div>
+        </section>
+        <div class="footer-verse">"Verily, in the remembrance of Allah do hearts find rest." — Qur'an 13:28</div>
+      </main>
+    </div>
+
+    <section class="card" style="margin-top:24px">
+      <h3>⟲ Recent Days</h3>
+      ${history.length===0
+        ? `<div class="empty">Your past dhikr sessions will appear here.</div>`
+        : `<div class="history-list">${history.map(h=>`
+            <div class="history-item">
+              <span class="history-date">${prettyDate(h.date)}</span>
+              <span class="history-total">${h.total}</span>
+            </div>`).join("")}</div>`}
+    </section>
+
+    ${toastMsg ? `<div class="toast">${esc(toastMsg)}</div>` : ""}
+  `;
+
+  // wire up events (event delegation on freshly rendered DOM)
+  document.getElementById("tap-btn")?.addEventListener("click", handleTap);
+  document.getElementById("undo-btn")?.addEventListener("click", handleUndo);
+  document.getElementById("reset-btn")?.addEventListener("click", handleReset);
+  document.getElementById("add-btn")?.addEventListener("click", handleAdd);
+  document.getElementById("new-preset-input")?.addEventListener("keydown", e => { if(e.key==="Enter") handleAdd(); });
+  document.getElementById("goal-input")?.addEventListener("change", e => handleGoal(e.target.value));
+  document.querySelectorAll("[data-select]").forEach(el => el.addEventListener("click", () => handleSelect(el.dataset.select)));
+  document.querySelectorAll("[data-delete]").forEach(el => el.addEventListener("click", () => handleDelete(el.dataset.delete)));
+}
+
+render();
+</script>
+<script defer="" src="./index_files/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;7f7b0fd8732c4326aae4b9d58d5c514a&quot;,&quot;server_timing&quot;:{&quot;name&quot;:{&quot;cfCacheStatus&quot;:true,&quot;cfEdge&quot;:true,&quot;cfExtPri&quot;:true,&quot;cfL4&quot;:true,&quot;cfOrigin&quot;:true,&quot;cfSpeedBrain&quot;:true},&quot;location_startswith&quot;:null}}" crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a15df5824c06a926',t:'MTc4MzE2NjMxNQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; visibility: hidden;" src="./index_files/saved_resource.html"></iframe>
+
+<div id="give-freely-root-ejkiikneibegknkgimmihdpcbcedgmpo" class="give-freely-root" data-extension-id="ejkiikneibegknkgimmihdpcbcedgmpo" data-extension-name="Volume Booster" style="display: block;"><template shadowrootmode="open"><style>
+  :host {
+    all: initial;
+  }
+
+  .gf-scroll-remove::-webkit-scrollbar {
+    border-radius-bottom-right: 15px;
+  }
+
+  button {
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+
+  button:active {
+    transform: scale(0.98);
+  }
+
+  .give-freely-close-button:hover {
+    opacity: 0.7;
+  }
+
+  input[type="radio"] {
+    margin-right: 8px;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid #e5e5e5;
+    margin: 1em 0;
+  }
+
+  @media (max-width: 600px), (max-height: 480px) {
+    #give-freely-checkout-popup {
+      display: none !important;
+    }
+  }
+</style><div><div class="gf-app"></div></div></template></div></body></html>
